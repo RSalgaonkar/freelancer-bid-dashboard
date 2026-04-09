@@ -4,7 +4,7 @@ import Sidebar from '../components/Sidebar'
 import { useAppContext } from '../context/AppContext'
 
 function Clients() {
-  const { bids, projects, clientProfiles } = useAppContext()
+  const { bids, projects } = useAppContext()
   const [search, setSearch] = useState('')
   const navigate = useNavigate()
 
@@ -12,48 +12,35 @@ function Clients() {
     const map = {}
 
     bids.forEach((bid) => {
-      const clientName = bid.client || bid.clientName
-      if (!clientName) return
-
-      if (!map[clientName]) {
-        map[clientName] = {
-          name: clientName,
+      if (!map[bid.client]) {
+        map[bid.client] = {
+          name: bid.client,
           revenue: 0,
           bids: 0,
           wonDeals: 0,
           projects: 0,
-          lastStatus: bid.status || 'New',
-          contactName: clientProfiles?.[clientName]?.contactName || '',
-          email: clientProfiles?.[clientName]?.email || '',
-          tags: clientProfiles?.[clientName]?.tags || [],
+          lastStatus: bid.status,
         }
       }
 
-      map[clientName].revenue += Number(bid.amount || 0)
-      map[clientName].bids += 1
-      if (bid.status === 'Won') map[clientName].wonDeals += 1
-      map[clientName].lastStatus = bid.status || map[clientName].lastStatus
+      map[bid.client].revenue += Number(bid.amount || 0)
+      map[bid.client].bids += 1
+      if (bid.status === 'Won') map[bid.client].wonDeals += 1
+      map[bid.client].lastStatus = bid.status
     })
 
     projects.forEach((project) => {
-      const clientName = project.client || project.clientName
-      if (!clientName) return
-
-      if (!map[clientName]) {
-        map[clientName] = {
-          name: clientName,
+      if (!map[project.client]) {
+        map[project.client] = {
+          name: project.client,
           revenue: 0,
           bids: 0,
           wonDeals: 0,
           projects: 0,
           lastStatus: 'No bids',
-          contactName: clientProfiles?.[clientName]?.contactName || '',
-          email: clientProfiles?.[clientName]?.email || '',
-          tags: clientProfiles?.[clientName]?.tags || [],
         }
       }
-
-      map[clientName].projects += 1
+      map[project.client].projects += 1
     })
 
     return Object.values(map)
@@ -61,42 +48,26 @@ function Clients() {
         client.name.toLowerCase().includes(search.toLowerCase())
       )
       .sort((a, b) => b.revenue - a.revenue)
-  }, [bids, projects, search, clientProfiles])
+  }, [bids, projects, search])
 
   const totalClients = clientStats.length
   const totalRevenue = clientStats.reduce((sum, client) => sum + client.revenue, 0)
-  const activeProjects = clientStats.reduce((sum, client) => sum + client.projects, 0)
-  const totalWonDeals = clientStats.reduce((sum, client) => sum + client.wonDeals, 0)
-
-  const getStatusBadgeClass = (status) => {
-    switch (status?.toLowerCase()) {
-      case 'won':
-        return 'bg-success-subtle text-success'
-      case 'pending':
-        return 'bg-warning-subtle text-warning'
-      case 'lost':
-        return 'bg-danger-subtle text-danger'
-      case 'in progress':
-        return 'bg-info-subtle text-info'
-      default:
-        return 'bg-secondary-subtle text-secondary'
-    }
-  }
+  const winRate = clientStats.length ? 
+    (clientStats.reduce((sum, c) => sum + c.wonDeals, 0) / 
+     clientStats.reduce((sum, c) => sum + c.bids, 0) * 100).toFixed(1) : 0
 
   return (
     <div className="d-flex dashboard-layout">
       <Sidebar />
-
-      <div className="flex-grow-1 min-vh-100 p-3 p-lg-4 bg-light">
-        <div className="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+      <div className="flex-grow-1 min-vh-100 p-4 bg-light">
+        {/* Page Header */}
+        <div className="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4 clients-page-header">
           <div>
-            <p className="text-primary fw-semibold mb-2">Client Relationships</p>
-            <h2 className="fw-bold mb-1">Clients Dashboard</h2>
+            <h2 className="mb-1">Clients</h2>
             <p className="text-muted mb-0">
-              Track client value, project activity, and deal progress in one place.
+              {totalClients} active clients • ${totalRevenue.toLocaleString()} total revenue
             </p>
           </div>
-
           <div className="clients-search-box">
             <input
               type="text"
@@ -108,71 +79,75 @@ function Clients() {
           </div>
         </div>
 
-        <div className="row g-3 mb-4">
-          <div className="col-12 col-md-6 col-xl-3">
-            <div className="card border-0 shadow-sm h-100 stats-card">
+        {/* KPI Summary Cards */}
+        <div className="row g-4 mb-5">
+          <div className="col-md-6 col-lg-3">
+            <div className="card stats-card h-100">
               <div className="card-body">
-                <p className="text-muted mb-2">Total Clients</p>
-                <h3 className="fw-bold mb-0">{totalClients}</h3>
+                <p className="mb-2">Total Clients</p>
+                <h3>{totalClients}</h3>
               </div>
             </div>
           </div>
-
-          <div className="col-12 col-md-6 col-xl-3">
-            <div className="card border-0 shadow-sm h-100 stats-card">
+          <div className="col-md-6 col-lg-3">
+            <div className="card stats-card h-100">
               <div className="card-body">
-                <p className="text-muted mb-2">Total Revenue</p>
-                <h3 className="fw-bold mb-0">${totalRevenue.toLocaleString()}</h3>
+                <p className="mb-2">Total Revenue</p>
+                <h3>${totalRevenue.toLocaleString()}</h3>
               </div>
             </div>
           </div>
-
-          <div className="col-12 col-md-6 col-xl-3">
-            <div className="card border-0 shadow-sm h-100 stats-card">
+          <div className="col-md-6 col-lg-3">
+            <div className="card stats-card h-100">
               <div className="card-body">
-                <p className="text-muted mb-2">Active Projects</p>
-                <h3 className="fw-bold mb-0">{activeProjects}</h3>
+                <p className="mb-2">Win Rate</p>
+                <h3>{winRate}%</h3>
               </div>
             </div>
           </div>
-
-          <div className="col-12 col-md-6 col-xl-3">
-            <div className="card border-0 shadow-sm h-100 stats-card">
+          <div className="col-md-6 col-lg-3">
+            <div className="card stats-card h-100">
               <div className="card-body">
-                <p className="text-muted mb-2">Won Deals</p>
-                <h3 className="fw-bold mb-0">{totalWonDeals}</h3>
+                <p className="mb-2">Active Projects</p>
+                <h3>{clientStats.reduce((sum, c) => sum + c.projects, 0)}</h3>
               </div>
             </div>
           </div>
         </div>
 
+        {/* Clients Grid */}
         <div className="row g-4">
-          {clientStats.length ? (
+          {clientStats.length === 0 ? (
+            <div className="col-12">
+              <div className="card border-0 shadow-sm empty-clients-state text-center py-5">
+                <h5 className="text-muted mb-3">No clients found</h5>
+                <p className="text-muted mb-4">Try adjusting your search terms</p>
+                <button 
+                  className="btn btn-primary px-4"
+                  onClick={() => setSearch('')}
+                >
+                  Clear Search
+                </button>
+              </div>
+            </div>
+          ) : (
             clientStats.map((client) => (
-              <div className="col-12 col-md-6 col-xl-4" key={client.name}>
-                <div className="card border-0 shadow-sm h-100 client-card upgraded-client-card">
-                  <div className="card-body d-flex flex-column">
-                    <div className="d-flex justify-content-between align-items-start mb-3 gap-3">
-                      <div>
-                        <h5 className="mb-1 fw-bold">{client.name}</h5>
-                        <p className="text-muted small mb-0">
-                          {client.contactName || 'No contact added'}
-                        </p>
-                      </div>
-
-                      <span className={`badge ${getStatusBadgeClass(client.lastStatus)}`}>
+              <div className="col-xl-4 col-lg-6 col-md-6 col-sm-12 mb-4" key={client.name}>
+                <div className="card upgraded-client-card h-100">
+                  <div className="card-body">
+                    <div className="d-flex justify-content-between align-items-start mb-3">
+                      <h5 className="mb-2">{client.name}</h5>
+                      <span className={`badge px-3 py-1 client-badge fw-semibold ${
+                        client.lastStatus === 'Won' ? 'bg-success text-white' :
+                        client.lastStatus === 'Lost' ? 'bg-danger text-white' :
+                        'bg-primary text-white'
+                      }`}>
                         {client.lastStatus}
                       </span>
                     </div>
 
-                    <div className="mb-3">
-                      <p className="small text-muted mb-1">Email</p>
-                      <p className="mb-0 text-dark">
-                        {client.email || 'No email available'}
-                      </p>
-                    </div>
-
-                    <div className="client-metrics-grid mb-3">
+                    {/* Metrics Grid */}
+                    <div className="client-metrics-grid mb-4">
                       <div className="metric-box">
                         <span className="metric-label">Revenue</span>
                         <strong>${client.revenue.toLocaleString()}</strong>
@@ -191,44 +166,18 @@ function Clients() {
                       </div>
                     </div>
 
-                    <div className="mb-4 d-flex flex-wrap gap-2">
-                      {client.tags?.length ? (
-                        client.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="badge rounded-pill bg-primary-subtle text-primary-emphasis"
-                          >
-                            {tag}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="text-muted small">No tags added</span>
-                      )}
-                    </div>
-
                     <button
-                      className="btn btn-primary w-100 mt-auto"
+                      className="btn btn-primary w-100"
                       onClick={() =>
                         navigate(`/clients/${encodeURIComponent(client.name)}`)
                       }
                     >
-                      View Full Client Profile
+                      View Client Details
                     </button>
                   </div>
                 </div>
               </div>
             ))
-          ) : (
-            <div className="col-12">
-              <div className="card border-0 shadow-sm">
-                <div className="card-body text-center py-5">
-                  <h5 className="mb-2">No clients found</h5>
-                  <p className="text-muted mb-0">
-                    Try adjusting your search or add more bids and projects.
-                  </p>
-                </div>
-              </div>
-            </div>
           )}
         </div>
       </div>
