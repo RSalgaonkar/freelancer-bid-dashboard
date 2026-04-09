@@ -57,6 +57,24 @@ function Sidebar() {
           </NavLink>
 
           <NavLink
+            to="/pipeline"
+            className={({ isActive }) =>
+              `nav-link text-white sidebar-link ${isActive ? 'active-link' : ''}`
+            }
+          >
+            Pipeline
+          </NavLink>
+
+          <NavLink
+            to="/invoices"
+            className={({ isActive }) =>
+              `nav-link text-white sidebar-link ${isActive ? 'active-link' : ''}`
+            }
+          >
+            Invoices
+          </NavLink>
+
+          <NavLink
             to="/notifications"
             className={({ isActive }) =>
               `nav-link text-white sidebar-link d-flex justify-content-between align-items-center ${isActive ? 'active-link' : ''}`

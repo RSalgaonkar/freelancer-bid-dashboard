@@ -9,6 +9,8 @@ import ProtectedRoute from './components/ProtectedRoute'
 import { useAuth } from './context/AuthContext'
 import Clients from './pages/Clients'
 import ClientDetails from './pages/ClientDetails'
+import Pipeline from './pages/Pipeline'
+import Invoices from './pages/Invoices'
 
 function AppRoutes() {
   const { isAuthenticated } = useAuth()
@@ -25,6 +27,9 @@ function AppRoutes() {
       <Route path="/clients" element={<ProtectedRoute><Clients /></ProtectedRoute>} />
       <Route path="/clients/:clientName" element={<ProtectedRoute><ClientDetails /></ProtectedRoute>} />
       <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+      <Route path="/pipeline" element={<ProtectedRoute><Pipeline /></ProtectedRoute>} />
+      <Route path="/invoices" element={<ProtectedRoute><Invoices /></ProtectedRoute>} />
+
       <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
     </Routes>
   )

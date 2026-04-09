@@ -36,6 +36,43 @@ function getStoredClientAttachments(fallbackData = {}) {
   return saved ? JSON.parse(saved) : fallbackData
 }
 
+const INVOICES_KEY = 'bidStudioInvoices'
+
+function getStoredInvoices(fallbackData = []) {
+  const saved = localStorage.getItem(INVOICES_KEY)
+  return saved ? JSON.parse(saved) : fallbackData
+}
+
+const initialInvoices = [
+  {
+    id: 1,
+    client: 'Acme Corp',
+    project: 'Admin Dashboard Build',
+    amount: 1200,
+    status: 'Pending',
+    issuedDate: '2026-04-01',
+    dueDate: '2026-04-15',
+  },
+  {
+    id: 2,
+    client: 'NovaTech Solutions',
+    project: 'Analytics Panel',
+    amount: 1800,
+    status: 'Paid',
+    issuedDate: '2026-03-01',
+    dueDate: '2026-03-10',
+  },
+  {
+    id: 3,
+    client: 'SkyLabs',
+    project: 'Mobile App Redesign',
+    amount: 2100,
+    status: 'Overdue',
+    issuedDate: '2026-03-20',
+    dueDate: '2026-04-02',
+  },
+]
+
 const initialNotifications = [
   {
     id: 1,
@@ -138,6 +175,58 @@ export function AppProvider({ children }) {
     getStoredClientAttachments(initialClientAttachments)
   )
 
+  const [invoices, setInvoices] = useState(() =>
+    getStoredInvoices(initialInvoices)
+  )
+
+  useEffect(() => {
+    localStorage.setItem(INVOICES_KEY, JSON.stringify(invoices))
+  }, [invoices])
+
+  const addInvoice = (invoice) => {
+    const newInvoice = {
+      id: Date.now(),
+      ...invoice,
+    }
+
+    setInvoices((prev) => [newInvoice, ...prev])
+
+    addTimelineEvent({
+      clientName: invoice.client,
+      type: 'invoice',
+      title: 'Invoice created',
+      description: `Invoice created for ${invoice.project}.`,
+    })
+
+    setNotifications((prev) => [
+      {
+        id: Date.now() + 2,
+        title: 'Invoice created',
+        message: `Invoice added for ${invoice.client}.`,
+        time: 'Just now',
+        read: false,
+        type: 'primary',
+      },
+      ...prev,
+    ])
+  }
+
+  const updateInvoiceStatus = (id, status) => {
+    const existing = invoices.find((item) => item.id === id)
+    if (!existing) return
+
+    setInvoices((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, status } : item))
+    )
+
+    addTimelineEvent({
+      clientName: existing.client,
+      type: 'invoice',
+      title: 'Invoice updated',
+      description: `${existing.project} invoice marked as ${status}.`,
+    })
+  }
+
   useEffect(() => {
     setStoredBids(bids)
   }, [bids])
@@ -159,10 +248,7 @@ export function AppProvider({ children }) {
   }, [clientTimeline])
 
   useEffect(() => {
-    localStorage.setItem(
-      CLIENT_ATTACHMENTS_KEY,
-      JSON.stringify(clientAttachments)
-    )
+    localStorage.setItem(CLIENT_ATTACHMENTS_KEY, JSON.stringify(clientAttachments))
   }, [clientAttachments])
 
   const addTimelineEvent = ({ clientName, type, title, description }) => {
@@ -357,9 +443,7 @@ export function AppProvider({ children }) {
 
     setProjects((prev) =>
       prev.map((item) =>
-        item.id === id
-          ? { ...item, status: 'Completed', progress: 100 }
-          : item
+        item.id === id ? { ...item, status: 'Completed', progress: 100 } : item
       )
     )
 
@@ -385,16 +469,12 @@ export function AppProvider({ children }) {
 
   const markNotificationRead = (id) => {
     setNotifications((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, read: true } : item
-      )
+      prev.map((item) => (item.id === id ? { ...item, read: true } : item))
     )
   }
 
   const markAllNotificationsRead = () => {
-    setNotifications((prev) =>
-      prev.map((item) => ({ ...item, read: true }))
-    )
+    setNotifications((prev) => prev.map((item) => ({ ...item, read: true })))
   }
 
   const unreadCount = notifications.filter((item) => !item.read).length
@@ -420,6 +500,9 @@ export function AppProvider({ children }) {
       clientAttachments,
       addClientAttachment,
       removeClientAttachment,
+      invoices,
+      addInvoice,
+      updateInvoiceStatus,
     }),
     [
       bids,
@@ -432,11 +515,7 @@ export function AppProvider({ children }) {
     ]
   )
 
-  return (
-    <AppContext.Provider value={value}>
-      {children}
-    </AppContext.Provider>
-  )
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>
 }
 
 export function useAppContext() {
