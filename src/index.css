@@ -648,3 +648,53 @@ body[data-theme='dark'] .empty-state {
   transform: translateY(-2px);
   box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08) !important;
 }
+
+.clients-search-box {
+  width: 100%;
+  max-width: 320px;
+}
+
+.stats-card {
+  border-radius: 18px;
+}
+
+.upgraded-client-card {
+  border-radius: 20px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.upgraded-client-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 1rem 2rem rgba(15, 23, 42, 0.08) !important;
+}
+
+.client-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.metric-box {
+  background: #f8f9fa;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metric-label {
+  font-size: 0.8rem;
+  color: #6c757d;
+}
+
+.client-card .btn-primary {
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 576px) {
+  .client-metrics-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
