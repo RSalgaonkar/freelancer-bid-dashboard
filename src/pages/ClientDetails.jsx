@@ -337,10 +337,10 @@ function ClientDetails() {
         )}
 
         <EditClientModal
-          show={showEditModal}
+          isOpen={showEditModal}           // ← was: show
           onClose={() => setShowEditModal(false)}
           clientName={safeClientName}
-          profile={profile}
+          initialData={profile}            // ← was: profile  
           onSave={updateClientProfile}
         />
       </main>

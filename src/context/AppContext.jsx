@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { recentBids } from '../data/dashboardData'
 import { projectsData } from '../data/projectsData'
 import { getStoredBids, setStoredBids } from '../utils/storage'
+import { toast } from 'react-toastify'
 
 const PROJECTS_KEY = 'bidStudioProjects'
 const NOTIFICATIONS_KEY = 'bidStudioNotifications'
@@ -42,36 +43,6 @@ function getStoredInvoices(fallbackData = []) {
   const saved = localStorage.getItem(INVOICES_KEY)
   return saved ? JSON.parse(saved) : fallbackData
 }
-
-const initialInvoices = [
-  {
-    id: 1,
-    client: 'Acme Corp',
-    project: 'Admin Dashboard Build',
-    amount: 1200,
-    status: 'Pending',
-    issuedDate: '2026-04-01',
-    dueDate: '2026-04-15',
-  },
-  {
-    id: 2,
-    client: 'NovaTech Solutions',
-    project: 'Analytics Panel',
-    amount: 1800,
-    status: 'Paid',
-    issuedDate: '2026-03-01',
-    dueDate: '2026-03-10',
-  },
-  {
-    id: 3,
-    client: 'SkyLabs',
-    project: 'Mobile App Redesign',
-    amount: 2100,
-    status: 'Overdue',
-    issuedDate: '2026-03-20',
-    dueDate: '2026-04-02',
-  },
-]
 
 const initialNotifications = [
   {
@@ -159,6 +130,36 @@ const initialClientAttachments = {
   ],
 }
 
+const initialInvoices = [
+  {
+    id: 1,
+    client: 'Acme Corp',
+    project: 'Admin Dashboard Build',
+    amount: 1200,
+    status: 'Pending',
+    issuedDate: '2026-04-01',
+    dueDate: '2026-04-15',
+  },
+  {
+    id: 2,
+    client: 'NovaTech Solutions', 
+    project: 'Analytics Panel',
+    amount: 1800,
+    status: 'Paid',
+    issuedDate: '2026-03-01',
+    dueDate: '2026-03-10',
+  },
+  {
+    id: 3,
+    client: 'SkyLabs',
+    project: 'Mobile App Redesign', 
+    amount: 2100,
+    status: 'Overdue',
+    issuedDate: '2026-03-20',
+    dueDate: '2026-04-02',
+  },
+]
+
 export function AppProvider({ children }) {
   const [bids, setBids] = useState(() => getStoredBids(recentBids))
   const [projects, setProjects] = useState(() => getStoredProjects(projectsData))
@@ -209,6 +210,9 @@ export function AppProvider({ children }) {
       },
       ...prev,
     ])
+
+    toast.success('Invoice created successfully')
+
   }
 
   const updateInvoiceStatus = (id, status) => {
@@ -226,6 +230,12 @@ export function AppProvider({ children }) {
       description: `${existing.project} invoice marked as ${status}.`,
     })
   }
+
+  const deleteInvoice = (id) => {
+    setInvoices(prev => prev.filter(invoice => invoice.id !== id))
+    toast.success('Invoice deleted')
+  }
+
 
   useEffect(() => {
     setStoredBids(bids)
@@ -503,6 +513,7 @@ export function AppProvider({ children }) {
       invoices,
       addInvoice,
       updateInvoiceStatus,
+      deleteInvoice,
     }),
     [
       bids,
@@ -527,3 +538,4 @@ export function useAppContext() {
 
   return context
 }
+
